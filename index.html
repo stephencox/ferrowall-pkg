@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ferrowall packages</title></head>
+<body>
+<h1>ferrowall packages</h1>
+<p>The signed FreeBSD package repository for <a href="https://github.com/stephencox/ferrowall">ferrowall</a>, a web GUI for OPNsense. On the OPNsense box, as root:</p>
+<pre>mkdir -p /usr/local/etc/pkg/keys
+fetch -o /usr/local/etc/pkg/keys/ferrowall.pub https://stephencox.github.io/ferrowall-pkg/ferrowall.pub
+fetch -o /usr/local/etc/pkg/repos/ferrowall.conf https://stephencox.github.io/ferrowall-pkg/ferrowall.conf
+pkg install ferrowall
+sysrc -f /etc/rc.conf.d/ferrowall ferrowall_enable=YES
+configctl ferrowall start</pre>
+<p>Then open <code>https://&lt;box&gt;:8443</code>. The stock GUI is untouched.</p>
+</body>
+</html>
