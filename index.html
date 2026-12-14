@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ferrowall packages</title>
+<style>
+:root { --fg: #1c1c1e; --bg: #fff; --muted: #596066; --rule: #d4d8dc; --code: #eef0f2; --link: #0a5ec2; }
+@media (prefers-color-scheme: dark) {
+  :root { --fg: #e6e8ea; --bg: #16181a; --muted: #9aa3ab; --rule: #33383d; --code: #23272b; --link: #6cb0ff; }
+}
+body { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--fg); background: var(--bg); max-width: 70ch; margin: 0 auto; padding: 1rem; }
+a { color: var(--link); }
+h1 { margin-bottom: 0.25rem; }
+h2 { margin-top: 2rem; border-bottom: 1px solid var(--rule); padding-bottom: 0.25rem; }
+h3 { margin-bottom: 0.25rem; }
+.meta { color: var(--muted); margin: 0.25rem 0; }
+pre, code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; background: var(--code); border-radius: 4px; }
+code { padding: 0.1em 0.3em; font-size: 0.9em; overflow-wrap: anywhere; }
+pre { padding: 0.75rem; overflow-x: auto; }
+pre code { padding: 0; background: none; overflow-wrap: normal; }
+.box { border: 1px solid var(--rule); border-radius: 6px; padding: 0.25rem 1rem 0.75rem; margin: 1.5rem 0; }
+.box button { font: inherit; padding: 0.25rem 0.75rem; }
+details { border: 1px solid var(--rule); border-radius: 6px; padding: 0.5rem 1rem; margin: 0.75rem 0; }
+summary { cursor: pointer; font-weight: 600; display: list-item; }
+summary .sum { font-weight: 400; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+<h1>ferrowall packages</h1>
+<p class="meta">Latest: 0.4.2 (2026-12-14) <span>verified against OPNsense 26.7.11p1</span></p>
+<p class="meta"><a href="https://github.com/stephencox/ferrowall">ferrowall on GitHub</a></p>
+</header>
+<section class="box">
+<h2>Update</h2>
+<pre id="update">pkg upgrade ferrowall</pre>
+<p>Update OPNsense first, then ferrowall: a release is verified against one OPNsense release.</p>
+</section>
+<section>
+<h2>0.4.2 (2026-12-14)</h2>
+<p><em>Verified against OPNsense 26.7.11p1, and safer to update together with OPNsense.</em></p>
+<p>ferrowall 0.4.2 is verified against OPNsense 26.7.11p1 and 26.7.11. On 26.7.11p1, 0.4.1 made the password page and Source NAT read-only, as p1 changed their files; 0.4.2 knows p1's files, so no page is read-only on either release. The pages, fields, menus and wording are stock's, as before. Desktop parity with the stock GUI is unchanged: over 246 pages, the same known differences.</p>
+<ul><li>The password page draws its OTP code as p1 does: the same code, three pixels a module.</li><li>Source NAT shows p1's new help text for Interface, Translate Source IP and Translate Source Port (read from the box, so in English until OPNsense translates it).</li><li>Updating ferrowall and OPNsense in one firmware update could leave configd half-started: OPNsense's own configd stop found no pid (&quot;configd not running?&quot;) and its start then failed (&quot;Unable to lock on the pidfile&quot;). ferrowall's package now waits for configd to finish starting after it restarts it. If an update already showed those lines, run <code>service configd restart</code> once.</li></ul>
+<p>Update OPNsense to 26.7.11 or 26.7.11p1 first, then ferrowall: on 26.7.10p1, 0.2.x to 0.4.x are mostly read-only (see 0.2.0's notes).</p>
+</section>
+<section>
+<h2>Earlier releases</h2>
+<details>
+<summary>0.4.1 (2026-12-14) <span class="sum">Design pass step 4: slow server calls are faster, and dialogs and Save work on a phone.</span></summary>
+<p>ferrowall 0.4.1 is verified against OPNsense 26.7.11, as 0.2.x to 0.4.0 are. It is the fourth step of the design pass: the server calls a real gateway showed were slow, and the phone items left from step 3. The pages, fields, menus and wording are stock's, as before. Desktop parity with the stock GUI is unchanged: over 246 pages, the same 12 known differences.</p>
+<h3>Faster</h3>
+<ul><li>Status reads that keep configd busy (service status, interface and gateway status, DHCP leases, firewall states and rules, IPsec, Unbound statistics, system health and others) are kept for at most 5 seconds and refreshed in the background. Any change or action through ferrowall drops them, so the next read shows it; a change made outside ferrowall shows within 5 seconds.</li><li>Calls that ran several configd actions one after another now run them together, among them firmware information, system information and the Dnsmasq leases.</li><li>On the test VM, calls slower than 300 ms went from 15 to 7, and the traffic graph's top talkers take 1.7 s, were 3.5 s.</li><li>On a real gateway (measured after release, every page loaded once): calls slower than 300 ms went from 51 to 38 and slower than 1 s from 13 to 9. Firmware information takes 5.6 s, was 9.4 s, and a service's status on the second and later pages of an area 20-35 ms, was 0.5 s.</li><li>Going back to Firmware Packages, the firewall's live log or the firewall statistics shows the last answer at once while the fresh one loads (0.4.0's known gap). The live log's new lines still come straight from the firewall.</li></ul>
+<h3>On a phone</h3>
+<ul><li>Dialogs fill the screen, and a form's Save stays in reach at the bottom while you scroll.</li><li>The live log's cards show the action as a coloured chip, and the firmware updates' cards name the current and new versions.</li><li>Lists with no rows no longer show a select-all box, fields with no label no longer show an empty one, and the DNS and traceroute diagnostics no longer draw a box in a box.</li></ul>
+<p>Known gap: going back to Firmware Packages or Privileges takes 0.2-0.4 s, the time to draw their long lists.</p>
+<p>Update OPNsense to 26.7.11 first, then ferrowall: on 26.7.10p1, 0.2.x to 0.4.x are mostly read-only (see 0.2.0's notes).</p>
+</details>
+<details>
+<summary>0.4.0 (2026-12-13) <span class="sum">Design pass step 3: every page works on a phone.</span></summary>
+<p>ferrowall 0.4.0 is verified against OPNsense 26.7.11, as 0.2.x and 0.3.x are. It is the third step of the design pass: phones. The pages, fields, menus and wording are stock's, as before. Desktop parity with the stock GUI is unchanged: over 246 pages, the same 12 known differences.</p>
+<h3>On a phone</h3>
+<ul><li>Every page fits a 390 px phone with no sideways scroll; 36 pages scrolled before, including the firmware lists, the firewall's live log, the shaper statistics and System Health.</li><li>Lists read as cards, on the model pages and the legacy ones alike. A tap opens the row, its actions (Edit, Delete, Move, Enable) sit in the card's menu, and numbers carry their column's name. Selection and bulk actions work from the cards.</li><li>Legacy forms put the label above the field, and long help text wraps.</li><li>The firmware tabs scroll, and a grid's sortable columns are chips above its cards.</li></ul>
+<h3>On a desktop</h3>
+<ul><li>A grid's header stays in view while you scroll its rows (unless the grid is wider than the page and scrolls sideways itself).</li><li>Firmware Packages draws at once and fills its rows after: 26 ms to the first frame, was 202 ms.</li></ul>
+<p>Known gap: going back to Firmware Packages, the firewall's live log or the firewall statistics takes 160-400 ms, as their answers are not kept between visits.</p>
+<p>Update OPNsense to 26.7.11 first, then ferrowall: on 26.7.10p1, 0.2.x to 0.4.x are mostly read-only (see 0.2.0's notes).</p>
+</details>
+<details>
+<summary>0.3.1 (2026-12-13) <span class="sum">Design pass step 2: pages load faster, and pages that sent requests in a loop are fixed.</span></summary>
+<p>ferrowall 0.3.1 is verified against OPNsense 26.7.11, as 0.2.x and 0.3.0 are. It is the second step of the design pass: speed. The pages, fields, menus and wording are stock's, as before. Desktop parity with the stock GUI is unchanged: over 246 pages, the same 12 known differences.</p>
+<h3>Faster</h3>
+<ul><li>A list you go back to shows its last rows at once, marked &quot;Updating&quot;, until the fresh answer replaces them. Any save or action drops every kept answer, so the next read always shows its effect; a form always loads its values fresh.</li><li>While a list shows kept rows, its switches, Delete and bulk actions wait for the fresh rows (under a second); Edit and Clone stay available, as their dialogs load fresh.</li><li>A page starts loading before the menu and the rest of the shell finish, and the menu fetches a page's code when you hover over it.</li><li>Measured on a lab box: going back to a list, 564 ms to 82 ms (the slowest 5%); opening a page from cold, about 450 ms to about 140 ms.</li></ul>
+<h3>Fixed</h3>
+<ul><li>IPsec Tunnels, the VIP status page and five other pages sent requests in a loop (about 360 a second on IPsec Tunnels) for as long as they were open.</li><li>Search, sort and paging did nothing on Firewall Aliases and Trust Certificates.</li><li>On the VIP status page, the CARP maintenance button is drawn only from fresh data, so it can't act on an old state.</li></ul>
+<p>Not yet on a phone: the firmware lists, the firewall's live log, the shaper statistics and System Health still scroll sideways; they come in a later step.</p>
+<p>Update OPNsense to 26.7.11 first, then ferrowall: on 26.7.10p1, 0.2.x and 0.3.x are mostly read-only (see 0.2.0's notes).</p>
+</details>
+<details>
+<summary>0.3.0 (2026-12-12) <span class="sum">Design pass step 1: a new look with dark mode throughout, and better lists, forms and dialogs on a desktop and a phone.</span></summary>
+<p>ferrowall 0.3.0 is verified against OPNsense 26.7.11, as 0.2.x is. It is the first step of a design pass: the same pages, fields, menus and wording as stock, drawn to look and work better on a desktop and on a phone. Desktop parity with the stock GUI is unchanged: over 246 pages, the same 12 known differences as before.</p>
+<h3>Look</h3>
+<ul><li>A new theme: an orange accent, a dark sidebar, a system font, and dark mode throughout.</li><li>One loading, empty and failure state on every page, with Retry where a load failed.</li><li>Graphs draw at their box's full width and pick the time under the mouse.</li></ul>
+<h3>Lists</h3>
+<ul><li>Toolbars in one order (search, actions, Delete selected, Add, maximize), placeholder rows while a list loads, and Retry when it fails.</li><li>On a phone, each row is a card (its title, status and values, with an Actions menu), each list keeps its own Add button, and Select All selects the page.</li></ul>
+<h3>Forms and dialogs</h3>
+<ul><li>On a phone, dialogs open full screen and Save stays in reach in a bar at the bottom.</li><li>A save with errors lists them at the top of the form; each entry opens the field's tab and focuses it.</li><li>Multi-selects are a dropdown with checkboxes, search, Select All and Clear All, showing the chosen labels as stock does; fields you type values into show one chip per value.</li></ul>
+<h3>Accessibility</h3>
+<ul><li>Status icons, the sidebar's hover, focus and selected item, and dark mode meet contrast for text and icons.</li></ul>
+<p>Not yet on a phone: the firmware lists, the firewall's live log, the shaper statistics and System Health still scroll sideways; they come in a later step.</p>
+<p>Update OPNsense to 26.7.11 first, then ferrowall: on 26.7.10p1, 0.2.x and 0.3.0 are mostly read-only (see 0.2.0's notes).</p>
+</details>
+<details>
+<summary>0.2.1 (2026-12-12) <span class="sum">Fixes for wrong gateway lists and other bugs a test on a live 26.7.11 gateway found, plus dark-mode and grid tidy-ups.</span></summary>
+<p>ferrowall 0.2.1 is verified against OPNsense 26.7.11, as 0.2.0 is. It fixes what a test on a live 26.7.11 gateway found: every page and 404 API reads compared side by side with the stock GUI, then a look at the pages themselves.</p>
+<h3>Fixes</h3>
+<ul><li>Interfaces: an interface's IPv4 and IPv6 gateway lists each offered the gateways of both protocols (an IPv4 WAN gateway in the IPv6 list), because the gateway field's <code>protocol</code> setting was never applied.</li><li>System: Access: Servers: an edit with a missing or unknown id opens the empty form that adds a server, as stock does; it showed the server list.</li><li>System: Configuration: Defaults: a mount that several plugin models share (Zenarmor's) is named after the same model as in stock.</li></ul>
+<h3>UI</h3>
+<ul><li>In dark mode, scrollbars, list boxes and other native controls are drawn dark.</li><li>The axis text of the Health, Traffic and dashboard graphs reads in dark mode.</li><li>Grids keep text cells to one line, cut off with an ellipsis and whole on hover, so a long alias content or description no longer makes a row a screen tall.</li><li>Interfaces: Overview and the jobs grid have one Commands column, not two.</li><li>A plugin's menu section with an icon the menu doesn't know (Zenarmor) gets a plugin icon and lines up with the others.</li><li>The dashboard's Interfaces widget no longer breaks addresses mid-number.</li></ul>
+<p>Update OPNsense to 26.7.11 first, then ferrowall: on 26.7.10p1, 0.2.x is mostly read-only (see 0.2.0's notes).</p>
+</details>
+<details>
+<summary>0.2.0 (2026-12-11) <span class="sum">Carries OPNsense 26.7.11 into ferrowall: update OPNsense first, as most pages are read-only on 26.7.10p1.</span></summary>
+<p>ferrowall 0.2.0 is verified against OPNsense 26.7.11.</p>
+<p><strong>Update OPNsense to 26.7.11 first, then ferrowall.</strong> On a box still on 26.7.10p1, 0.2.0's update guard finds the files 26.7.11 changed, among them the base controller and field types every MVC page uses, so almost every page is read-only in ferrowall there (the stock GUI is unaffected). Stay on 0.1.1 until the box runs 26.7.11.</p>
+<p>What 26.7.11 changed, carried into ferrowall (the full per-file list is <code>docs/releases/26.7.11.md</code>):</p>
+<ul><li>Security: the GUI's successful sign-in line matches 26.7.11's lockout handler (GHSA-962w-pxc8-rhr4), so a good login resets the failure count; Firewall: Log Files: Live View cleans its URL hash filter as stock now does (GHSA-jc2q-xwmc-r3wh).</li><li>Bulk deletes check every item first: users, certificate authorities (refused while a certificate, CA or OpenVPN instance uses one), certificates, firewall groups, bridges, and WireGuard peers (dropped from their instances).</li><li>Firewall: GeoIP settings saved through their own setter; the port-forward export leaves out <code>created</code>.</li><li>Interfaces: a posted wireless clone name is ignored; CARP address status in the overview.</li><li>Unbound: the blocklist tester takes several domains and shows one row per domain.</li><li>Intrusion Detection: the alert search phrase, the rule sort, and setting a rule to 0 disabling it.</li><li>Captive Portal: a template in use can't be deleted.</li><li>OpenVPN export: a read-only user can export with unchanged presets.</li><li>Kea: Add Reservation per lease identifier (MAC, Client ID or DUID), the lease's subnet preselected.</li><li>WireGuard: the peer generator starts each peer with a fresh pre-shared key.</li><li>Dashboard: the Swap widget in whole MB; Firmware shows the product fingerprint; the model changes of 26.7.11 (hostname lists, Kea option 252, Monit, OpenVPN keepalive, reply-to and gateway rules needing a direction, the setup wizard's DNS override).</li></ul>
+<p>Verified: every API and legacy page case re-recorded on a 26.7.11 throwaway, parity in all 13 lab states, and the update guard checked on the box.</p>
+</details>
+<details>
+<summary>0.1.1 (2026-12-11) <span class="sum">A security update: replaces dependencies that had RustSec advisories; upgrade from 0.1.0 with pkg upgrade.</span></summary>
+<p>ferrowall 0.1.1, verified against OPNsense 26.7.10p1 (FreeBSD 15.1). A security update: upgrade from 0.1.0 with <code>pkg upgrade ferrowall</code>.</p>
+<h3>Security</h3>
+<p>0.1.0 was built with dependencies that have RustSec advisories. 0.1.1 updates them:</p>
+<ul><li><code>serde_json</code> 1.0.157:<ul><li>RUSTSEC-2026-0650: parsing untrusted JSON could overflow the stack.</li><li>RUSTSEC-2026-0649 and RUSTSEC-2026-0659.</li></ul></li><li><code>url</code> 2.5.9: RUSTSEC-2026-0592.</li><li><code>quick-xml</code> 0.41: RUSTSEC-2026-0194 and RUSTSEC-2026-0195.</li><li><code>pin-project-lite</code> and <code>serde_core</code>: the yanked versions are replaced.</li></ul>
+<h3>The package</h3>
+<ul><li><strong>Removing and reinstalling:</strong> removing a running ferrowall and installing it again later now leaves it stopped, as a first install does. 0.1.0 would start it again.</li><li><strong>Upgrading:</strong> <code>pkg upgrade</code> from 0.1.0 restarts a running ferrowall on the new version.</li></ul>
+<h3>Distfiles</h3>
+<p>The port's two distfiles are attached, built reproducibly from this tag by <code>tools/package/distfiles.sh</code>. The port that built the package is <code>port/</code> at the commit after the tag (&quot;Port: crates and distinfo for 0.1.1&quot;), because a tag can't hold its own distfiles' checksums.</p>
+<ul><li><code>ferrowall-0.1.1.tar.gz</code>: the source. SHA256 <code>090073481eedc4c4fd15c27ffb3b71a482878f4a62a31aa92187ce3efc7f290b</code></li><li><code>ferrowall-ui-0.1.1.tar.gz</code>: the built UI. SHA256 <code>3f2f0da814cd2aa20ebbfa3fb4612655a7a85fac89ffd70fc70e3b46f1ab371b</code></li></ul>
+<h3>Checks</h3>
+<ul><li>On a reset 26.7.10p1 box, the package passes all 11 install checks, including a <code>pkg upgrade</code> from the published 0.1.0.</li><li>Parity with the stock 26.7.10 GUI, golden state:<ul><li>Menus: 3 of 3 users match.</li><li>API sets: 23 of 23 match.</li><li>Pages: 237 of 245 match.<ul><li>The other 8 are the known differences in <code>tools/release/known-differences.txt</code>.</li><li><code>/status_wireless.php?if=</code> differed once in the full run, then matched alone twice. The stock dashboard's widgets fired their calls before the capture ended.</li></ul></li></ul></li><li>pkg installs 0.1.1 from the signed repository, and refuses a catalog with a byte changed and a copy signed with another key.</li><li>CI now also runs <code>cargo deny</code>, <code>cargo audit</code>, <code>npm audit</code>, Biome, shellcheck, betterleaks over the tree and the whole history, actionlint and zizmor.</li></ul>
+</details>
+<details>
+<summary>0.1.0 (2026-12-10) <span class="sum">The first release: a web GUI that runs beside OPNsense's own on port 8443, installed from a signed package repository.</span></summary>
+<p>ferrowall 0.1.0, verified against OPNsense 26.7.10p1 (FreeBSD 15.1).</p>
+<p>ferrowall is a web GUI for OPNsense: a Rust server and a React UI that offer the stock GUI's pages, settings and actions, running beside it on port 8443 and applying changes through OPNsense's own backend.</p>
+<h3>Install</h3>
+<p>From the signed package repository at https://stephencox.github.io/ferrowall-pkg/. The README's &quot;Install&quot; section has the steps.</p>
+<h3>Distfiles</h3>
+<p>The port's two distfiles are attached, built reproducibly from this tag by <code>tools/package/distfiles.sh</code>. The port that built the package is <code>port/</code> at b444228 (&quot;Release 0.1.0&quot;): a tag can't hold its own distfile's checksum, so <code>distinfo</code> comes after it.</p>
+<ul><li><code>ferrowall-0.1.0.tar.gz</code>: the source. SHA256 <code>544a4369da5b8ab7bb95e08659c9c0e722f6265d656e02f926106fcf2176f7f1</code></li><li><code>ferrowall-ui-0.1.0.tar.gz</code>: the built UI. SHA256 <code>3a294e9b7b0b183c85ce13b7510465f35205156f8dd6c648f90676ea59c072b4</code></li></ul>
+<h3>Parity with the stock GUI</h3>
+<p>From the last golden run, compared against the stock 26.7.10 GUI on the same box with the release routine (<code>tools/release/</code>):</p>
+<ul><li>Menus: 3 of 3 users match (root 213 entries, a limited user 9, a German-language user 11).</li><li>API sets: 23 of 23 match.</li><li>Pages: 236 of 246 match.<ul><li>Eight differences are known and listed in <code>tools/release/known-differences.txt</code>:<ul><li>Six pages no menu links to, where stock draws its not-found view in the shell: <code>/ui/index</code>, <code>/ui/trust/</code> and the four <code>interfaces_wireless*.php</code> pages 26.7 no longer has.</li><li><code>/index.php?wizard_done</code>.</li><li><code>/ui/diagnostics/log/core/</code>.</li></ul></li><li><code>/ui/user_portal</code> was fixed after the run started, and matched on its own rerun.</li><li>The firmware update check isn't compared, because it runs a real check.</li></ul></li></ul>
+<h3>The package</h3>
+<ul><li>On a reset 26.7.10p1 box, the package passes all 8 checks:<ul><li>it installs;</li><li>configd starts it;</li><li>the update guard trusts the box;</li><li>a port in use fails the start;</li><li>it starts at boot when enabled;</li><li>an upgrade restarts it;</li><li>removing it leaves no service or action;</li><li><code>config.xml</code> is unchanged.</li></ul></li><li>pkg installs from the signed repository, and refuses a catalog with a byte changed and a copy signed with another key.</li><li>The package installs nothing under the stock GUI's files.</li></ul>
+</details>
+</section>
+<details>
+<summary>First install</summary>
+<p>The signed FreeBSD package repository for <a href="https://github.com/stephencox/ferrowall">ferrowall</a>, a web GUI for OPNsense. On the OPNsense box, as root:</p>
+<pre>mkdir -p /usr/local/etc/pkg/keys
+fetch -o /usr/local/etc/pkg/keys/ferrowall.pub https://stephencox.github.io/ferrowall-pkg/ferrowall.pub
+fetch -o /usr/local/etc/pkg/repos/ferrowall.conf https://stephencox.github.io/ferrowall-pkg/ferrowall.conf
+pkg install ferrowall
+sysrc -f /etc/rc.conf.d/ferrowall ferrowall_enable=YES
+configctl ferrowall start</pre>
+<p>Then open <code>https://&lt;box&gt;:8443</code>. The stock GUI is untouched.</p>
+</details>
+<script>
+const pre = document.getElementById("update");
+const button = document.createElement("button");
+button.type = "button";
+button.textContent = "Copy";
+button.addEventListener("click", async () => {
+  await navigator.clipboard.writeText(pre.textContent);
+  button.textContent = "Copied";
+  setTimeout(() => { button.textContent = "Copy"; }, 2000);
+});
+pre.after(button);
+</script>
+</body>
+</html>
